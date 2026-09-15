@@ -24,11 +24,11 @@ require_cli() {
     exit 1
   fi
   if ! command -v docker >/dev/null 2>&1; then
-    echo "ERROR: docker not found. Install Docker Desktop: https://www.docker.com/products/docker-desktop" >&2
+    echo "ERROR: docker CLI not found. Install a Docker runtime, e.g.: brew install colima docker" >&2
     exit 1
   fi
   if ! docker info >/dev/null 2>&1; then
-    echo "ERROR: Docker daemon is not running. Start Docker Desktop and retry." >&2
+    echo "ERROR: Docker daemon is not running. Start your Docker runtime (e.g. colima start) and retry." >&2
     exit 1
   fi
 }
