@@ -91,6 +91,7 @@ step_what() {
         node-lint)        echo "the Node.js code lints clean (a lint script or ESLint; warns when neither exists)" ;;
         node-format)      echo "the Node.js code is formatted (Prettier --check; warns when not configured)" ;;
         node-typecheck)   echo "the TypeScript type-checks (npm run type-check: tsc --noEmit)" ;;
+        site-build)       echo "scripts/vercel-build.sh builds the hosted demo: commit stamped, no database settings inside" ;;
         rust-tests)       echo "the Rust tests pass (cargo test)" ;;
         rust-lint)        echo "clippy finds no warnings" ;;
         rust-format)      echo "the Rust code is formatted (cargo fmt --check)" ;;
@@ -874,6 +875,19 @@ step_node_tests()       { EXIT_CODE=0; run_node_tests;       return "$EXIT_CODE"
 step_node_lint()        { EXIT_CODE=0; run_node_lint;        return "$EXIT_CODE"; }
 step_node_format()      { EXIT_CODE=0; run_node_format;      return "$EXIT_CODE"; }
 step_node_typecheck()   { EXIT_CODE=0; run_node_typecheck;   return "$EXIT_CODE"; }
+# The hosted demo, built into a temp dir so dist/ is left alone.
+step_site_build() (
+    set -e
+    tmp="$(mktemp -d)"
+    trap 'rm -rf "$tmp"' EXIT
+    OUT="$tmp/dist" ./scripts/vercel-build.sh
+    grep -q '<meta name="build-commit" content="[0-9a-f]*">' "$tmp/dist/index.html"
+    if grep -rqE '127\.0\.0\.1:55321|localhost:55321' "$tmp/dist"; then
+        echo "the build contains the local database address"; exit 1
+    fi
+    node -e 'JSON.parse(require("fs").readFileSync("vercel.json", "utf8"))'
+    echo "hosted build ok: commit stamped, no database settings"
+)
 step_rust_tests()       { EXIT_CODE=0; run_rust_tests;       return "$EXIT_CODE"; }
 step_rust_lint()        { EXIT_CODE=0; run_rust_lint;        return "$EXIT_CODE"; }
 step_rust_format()      { EXIT_CODE=0; run_rust_format;      return "$EXIT_CODE"; }
@@ -938,7 +952,7 @@ suite() {
             slow "$PY" python-format step_python_format; slow "$NODE" node-format step_node_format
             slow "$RUST" rust-format step_rust_format; slow "$GO" go-format step_go_format
             slow "$PY" python-typecheck step_python_typecheck
-            slow "$NODE" node-typecheck step_node_typecheck
+            slow "$NODE" node-typecheck step_node_typecheck; slow "$NODE" site-build step_site_build
             skip_step health "mode health (./test.sh health starts the backend on a local port)" ;;
     esac
     [ "$MODE_STEPS" -gt 0 ] || skip_step no-stack "no stack that mode '$MODE' checks was detected"

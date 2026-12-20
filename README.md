@@ -12,6 +12,11 @@ Interactive **graph-based operational simulator**: build a directed flow graph (
 
 Core npm scripts: `npm run dev`, `npm run build`, `npm run test`, `npm run type-check`.
 
+## Hosted demo
+
+A push to `main` deploys to https://coevian-flowgraph.vercel.app once CI passes
+(`scripts/vercel-build.sh`). The demo has no database, so Save / Open is hidden there.
+
 ## Documentation
 
 | Doc | Purpose |

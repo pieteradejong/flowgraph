@@ -248,7 +248,7 @@ export const App = () => {
         onSnapshot={() => void handleSnapshot()}
         onOpenLibrary={() => setLibraryOpen(true)}
       />
-      {!persistenceAvailable && (
+      {import.meta.env.DEV && !persistenceAvailable && (
         <div className="banner banner--warn">
           Local Supabase not configured. Run <code>./scripts/db.sh start</code> and copy
           the <code>API URL</code> + <code>anon key</code> into <code>.env.local</code> to enable Save / Open.

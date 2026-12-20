@@ -1,27 +1,39 @@
+# CI, and the two halves of the deploy pipeline (dotfiles docs/deploy-pipeline.md):
+#
+#   tests  on every push and pull request: ./test.sh. Vercel's Deployment Checks hold production
+#          until this job and security.yml's jobs are green, so keep the job name.
+#   live   after Vercel reports a production deployment: production serves the deployed commit
+#          (<meta name="build-commit">, stamped by scripts/vercel-build.sh).
 name: CI
 
 on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  test:
-    name: Lint, type-check, test
+  tests:
+    if: github.event_name != 'deployment_status'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: '22'
-          cache: 'npm'
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: ./test.sh
 
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Run project test suite
-        run: ./scripts/test.sh
+  live:
+    uses: pieteradejong/dotfiles/.github/workflows/vercel-live-reusable.yml@main
+    with:
+      site_url: https://coevian-flowgraph.vercel.app
+      project: coevian-flowgraph

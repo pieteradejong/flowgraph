@@ -47,6 +47,7 @@ export const GraphCanvas = ({ graph, selectedId, onSelect, onConnect, onDelete }
       onEdgesDelete={handleEdgesDelete}
       nodesDraggable={false}
       fitView
+      fitViewOptions={{ padding: 0.05 }}
       proOptions={{ hideAttribution: true }}
     >
       <Background gap={16} />

@@ -5,7 +5,11 @@ import { NODE_BACKGROUND, STATUS_COLORS, STATUS_STROKE_WIDTH } from './statusCol
 const X_SPACING = 220;
 const Y_SPACING = 110;
 
-/** Assigns each node a depth based on the longest source-to-node path. */
+/**
+ * Assigns each node a depth based on the longest source-to-node path. A path without repeats has
+ * at most nodes - 1 edges, so capping the depth there changes nothing for a chain and makes the
+ * walk end when the graph contains a loop.
+ */
 const computeDepths = (graph: Graph): Map<string, number> => {
   const inDegree = new Map(graph.nodes.map((n) => [n.id, 0]));
   for (const e of graph.edges) inDegree.set(e.target, (inDegree.get(e.target) ?? 0) + 1);
@@ -24,7 +28,7 @@ const computeDepths = (graph: Graph): Map<string, number> => {
     const next = (depth.get(id) ?? 0) + 1;
     for (const e of graph.edges) {
       if (e.source !== id) continue;
-      if (next > (depth.get(e.target) ?? -1)) {
+      if (next < graph.nodes.length && next > (depth.get(e.target) ?? -1)) {
         depth.set(e.target, next);
         queue.push(e.target);
       }
@@ -73,7 +77,7 @@ export const toReactFlowNodes = (graph: Graph, selectedId: string | null): RFNod
         color: '#fff',
         border: selectedId === n.id ? '2px solid #fbbf24' : '1px solid #1f2937',
         borderRadius: 6,
-        padding: 8,
+        padding: '17px 8px',
         fontSize: 12,
       },
     };
